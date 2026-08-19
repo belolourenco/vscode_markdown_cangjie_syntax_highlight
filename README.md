@@ -1,8 +1,6 @@
-# Cangjie highlighting in Markdown
+# Cangjie Markdown Code Blocks
 
-VS Code / Cursor only apply a language grammar to Markdown fenced blocks if an extension **injects** that grammar into Markdown. The official Cangjie extension highlights `*.cj` files, but it does not do that injection.
-
-This extension fills the gap. After install, blocks like the following are highlighted with the same Cangjie grammar used for `.cj` files:
+A VS Code / Cursor extension that syntax-highlights Cangjie inside Markdown fenced code blocks, in both the editor and the Markdown preview.
 
 ````markdown
 ```cangjie
@@ -10,72 +8,66 @@ let x = 42
 ```
 ````
 
-`cj` is accepted as an alias (` ```cj `). Highlighting of the fence body is delegated to `source.cj`; this project does not reimplement Cangjie syntax.
+`cangjie` and `cj` are both accepted as the fence language.
 
-## Prerequisites
+## Requirements
 
-- VS Code or Cursor (desktop or remote).
-- The **Cangjie** language extension (`ide-innovation-lab.cangjie`), already installed. Without it, fences stay unhighlighted.
+- VS Code or Cursor 1.70 or newer.
+- The Cangjie extension (`ide-innovation-lab.cangjie`) for editor highlighting. The preview does not need it.
 
-This extension does **not** colorize the Markdown preview pane (that uses highlight.js, not TextMate). It only affects the editor.
+## Install
 
-## Build a `.vsix`
-
-From this directory:
+Grab or build a `.vsix` (see below), then either run **Extensions: Install from VSIX...** from the Command Palette, or:
 
 ```bash
-chmod +x scripts/package.sh
+code --install-extension cangjie-markdown-0.1.0.vsix
+```
+
+Use `cursor` instead of `code` for Cursor. On a remote workspace, install it on the remote, using that host's CLI:
+
+```bash
+~/.vscode-server/bin/<commit>/bin/remote-cli/code --install-extension cangjie-markdown-0.1.0.vsix
+```
+
+Reload the window afterwards.
+
+Install through one of these paths rather than copying the unpacked folder into the extensions directory — current VS Code treats `extensions.json` in that directory as the authoritative list and ignores folders missing from it.
+
+## Build
+
+Requires Node.js 20 or newer.
+
+```bash
 ./scripts/package.sh
 ```
 
-That writes `cangjie-markdown-0.0.1.vsix` in the project root.
+This installs dependencies, bundles the sources into `dist/extension.js`, runs the tests, and writes `cangjie-markdown-<version>.vsix`.
 
-- If Node.js and `npx` work, the script uses `@vscode/vsce`.
-- Otherwise it falls back to `python3 scripts/package.py` (Python 3 only; no npm).
+The equivalent npm commands are `npm install && npm run package`, and `npm test` runs the tests alone.
 
-Equivalent npm flow, if you prefer:
+If npm is unavailable, `python3 scripts/package.py` builds a `.vsix` using only the standard library. It cannot produce `dist/extension.js`, so unless that file was already built the result covers the editor only, and the script warns when that happens.
 
-```bash
-npm install
-npm run package
-```
+## Troubleshooting
 
-## Install on another VS Code / Cursor instance
+Open `sample.md` to check both panes.
 
-Copy `cangjie-markdown-0.0.1.vsix` to the machine, then pick one:
+If the **editor** does not highlight, place the cursor inside a Cangjie fence and run **Developer: Inspect Editor Tokens and Scopes**. You should see `meta.embedded.block.cangjie` along with `source.cj` scopes. Seeing only `markup.fenced_code.block.markdown` and `text.html.markdown` means the grammar injection did not load — check that this extension and the Cangjie extension are both enabled, then reload.
 
-**Command Palette**
+If the **preview** does not highlight, confirm `dist/extension.js` was included in the installed `.vsix`, and check the extension host log for a plugin load error.
 
-1. Command Palette → **Extensions: Install from VSIX...**
-2. Select the `.vsix`.
-3. Reload the window.
+## Development
 
-**CLI (local VS Code)**
+| Path | Purpose |
+| --- | --- |
+| `syntaxes/markdown-cangjie.tmLanguage.json` | Editor grammar injected into Markdown |
+| `src/cangjie.js` | highlight.js language definition used by the preview |
+| `src/extension.js` | Extension entry point |
+| `test/highlight.test.js` | Tests for emitted classes and fence matching |
+| `scripts/package.sh` | Build and package entry point |
+| `scripts/package.py` | Dependency-free `.vsix` packager |
 
-```bash
-code --install-extension /path/to/cangjie-markdown-0.0.1.vsix
-```
+`docs/design.md` covers how the two highlighting paths work and why the extension is built this way.
 
-Use `cursor` instead of `code` if that is the editor.
+## License
 
-**CLI (VS Code Remote / vscode-server)**
-
-```bash
-# path may differ; use the code-server that belongs to that remote
-~/.vscode-server/bin/<commit>/bin/remote-cli/code --install-extension /path/to/cangjie-markdown-0.0.1.vsix
-```
-
-Installing via CLI updates `extensions.json`. Dropping the unpacked folder into `~/.vscode-server/extensions` is **not** enough on current VS Code.
-
-Reload the window after install.
-
-## Check that it worked
-
-Open `sample.md` (or any `.md` file with a ` ```cangjie ` fence). Put the cursor on `let` and run **Developer: Inspect Editor Tokens and Scopes**. You should see `meta.embedded.block.cangjie` and Cangjie/`source.cj` scopes, not only:
-
-```
-markup.fenced_code.block.markdown
-text.html.markdown
-```
-
-If you only see those two scopes, the injection did not load: confirm this extension and `ide-innovation-lab.cangjie` are both enabled, then reload again.
+MIT

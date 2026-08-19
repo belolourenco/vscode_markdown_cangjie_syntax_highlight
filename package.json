@@ -1,12 +1,12 @@
 {
 	"name": "cangjie-markdown",
 	"displayName": "Cangjie Markdown Code Blocks",
-	"description": "Syntax highlighting for ```cangjie and ```cj fenced code blocks in Markdown.",
-	"version": "0.0.1",
+	"description": "Syntax highlighting for ```cangjie and ```cj fenced code blocks in Markdown, in both the editor and the preview.",
+	"version": "0.1.0",
 	"publisher": "local",
 	"license": "MIT",
 	"engines": {
-		"vscode": "^1.60.0"
+		"vscode": "^1.70.0"
 	},
 	"categories": [
 		"Programming Languages"
@@ -16,14 +16,12 @@
 		"markdown",
 		"syntax highlighting"
 	],
-	"extensionKind": [
-		"ui",
-		"workspace"
-	],
-	"extensionDependencies": [
-		"ide-innovation-lab.cangjie"
+	"main": "./dist/extension.js",
+	"activationEvents": [
+		"onLanguage:markdown"
 	],
 	"contributes": {
+		"markdown.markdownItPlugins": true,
 		"grammars": [
 			{
 				"scopeName": "markdown.cangjie.codeblock",
@@ -38,10 +36,15 @@
 		]
 	},
 	"scripts": {
-		"package": "vsce package --allow-missing-repository --out cangjie-markdown-0.0.1.vsix",
-		"package:fallback": "python3 scripts/package.py"
+		"build": "esbuild src/extension.js --bundle --platform=node --target=node16 --external:vscode --format=cjs --minify --outfile=dist/extension.js",
+		"package": "npm run build && vsce package --allow-missing-repository --out cangjie-markdown-0.1.0.vsix",
+		"test": "node test/highlight.test.js"
+	},
+	"dependencies": {
+		"highlight.js": "^11.12.0"
 	},
 	"devDependencies": {
-		"@vscode/vsce": "^3.4.2"
+		"@vscode/vsce": "^3.9.2",
+		"esbuild": "^0.28.2"
 	}
 }
