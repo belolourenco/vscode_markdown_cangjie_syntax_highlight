@@ -1,0 +1,47 @@
+{
+	"name": "cangjie-markdown",
+	"displayName": "Cangjie Markdown Code Blocks",
+	"description": "Syntax highlighting for ```cangjie and ```cj fenced code blocks in Markdown.",
+	"version": "0.0.1",
+	"publisher": "local",
+	"license": "MIT",
+	"engines": {
+		"vscode": "^1.60.0"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"keywords": [
+		"cangjie",
+		"markdown",
+		"syntax highlighting"
+	],
+	"extensionKind": [
+		"ui",
+		"workspace"
+	],
+	"extensionDependencies": [
+		"ide-innovation-lab.cangjie"
+	],
+	"contributes": {
+		"grammars": [
+			{
+				"scopeName": "markdown.cangjie.codeblock",
+				"path": "./syntaxes/markdown-cangjie.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown"
+				],
+				"embeddedLanguages": {
+					"meta.embedded.block.cangjie": "Cangjie"
+				}
+			}
+		]
+	},
+	"scripts": {
+		"package": "vsce package --allow-missing-repository --out cangjie-markdown-0.0.1.vsix",
+		"package:fallback": "python3 scripts/package.py"
+	},
+	"devDependencies": {
+		"@vscode/vsce": "^3.4.2"
+	}
+}
